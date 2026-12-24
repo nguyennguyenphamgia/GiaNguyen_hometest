@@ -1,37 +1,50 @@
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
-BASE_URL = "https://support.optisigns.com/api/v2/help_center/en-us"
-SEARCH_URL = "https://support.optisigns.com/api/v2/help_center/articles/search.json"
+from . import config
 
 
-def fetch_articles(min_count: int = 40) -> list[dict]:
-    articles_by_id: dict[int, dict] = {}
-    per_page = min(min_count, 100)
-    url = f"{BASE_URL}/articles.json?per_page={per_page}"
+def make_session() -> requests.Session:
+    retry = Retry(total=5, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504])
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    return session
 
-    # 1. Lấy danh sách bài viết mặc định 
-    while url and len(articles_by_id) < min_count:
-        resp = requests.get(url, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
 
-        for item in data.get("articles", []):
-            if not item.get("draft") and item.get("body"):
-                articles_by_id[item["id"]] = item
-                if len(articles_by_id) >= min_count:
-                    break
+def _paginate(session, url, key, params=None):
+    while url:
+        response = session.get(url, params=params, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+        yield from data[key]
+        url, params = data.get("next_page"), None  # next_page đã chứa query
 
-        url = data.get("next_page")
 
-    # 2. Sanity check
-    search_resp = requests.get(
-        SEARCH_URL,
-        params={"query": "YouTube", "locale": "en-us", "per_page": 10},
-        timeout=30,
-    )
-    search_resp.raise_for_status()
-    for item in search_resp.json().get("results", []):
-        if not item.get("draft") and item.get("body"):
-            articles_by_id[item["id"]] = item
+def _usable(article: dict) -> bool:
+    return bool(article.get("body")) and not article.get("draft")
 
-    return list(articles_by_id.values())
+
+def fetch_articles(session=None) -> list[dict]:
+    session = session or make_session()
+    url = f"{config.BASE_URL}/{config.LOCALE}/articles.json"
+    articles = {}
+    for article in _paginate(session, url, "articles", {"per_page": 100}):
+        if _usable(article):
+            articles[article["id"]] = article
+        if config.MAX_ARTICLES and len(articles) >= config.MAX_ARTICLES:
+            break
+
+    # Sanity check
+    if config.MAX_ARTICLES:
+        response = session.get(
+            f"{config.BASE_URL}/articles/search.json",
+            params={"query": "YouTube", "locale": config.LOCALE, "per_page": 10},
+            timeout=30,
+        )
+        response.raise_for_status()
+        for article in response.json()["results"]:
+            if _usable(article):
+                articles[article["id"]] = article
+
+    return list(articles.values())
