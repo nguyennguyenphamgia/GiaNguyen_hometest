@@ -1,0 +1,8 @@
+2026-12-25 23:15:18,824 INFO Scraped 49 articles
+2026-12-25 23:15:19,095 INFO HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores "HTTP/1.1 200 OK"
+2026-12-25 23:15:19,301 INFO HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/kbminiclone-2g2gsixt28ts/documents "HTTP/1.1 200 OK"
+2026-12-25 23:15:19,395 INFO HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/kbminiclone-2g2gsixt28ts/documents?pageToken=cjwKDoIBCwis-LfZBhDIhpVJCipCKGhvd3RvZGlzcGxheWRhdGFkb2dkYXNoYm9hci0zN2Z3aWJwNmh2b2c "HTTP/1.1 200 OK"
+2026-12-25 23:15:19,487 INFO HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/kbminiclone-2g2gsixt28ts/documents?pageToken=cjwKDoIBCwiM-bfZBhCwooYwCipCKGJyb2FkY2FzdHNlbmRzY2hlZHVsZWRzbmFwcy1pcjJqbm96aXA0cnQ "HTTP/1.1 200 OK"
+2026-12-25 23:15:19,552 INFO HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/kbminiclone-2g2gsixt28ts/documents?pageToken=cjwKDoIBCwjr-bfZBhCguaYoCipCKGNvbm5lY3RtaWNyb3NvZnR0ZWFtc3Jvb21zdC10MzR4YWx4N2EyN2g "HTTP/1.1 200 OK"
+2026-12-25 23:15:19,618 INFO HTTP Request: GET https://generativelanguage.googleapis.com/v1/fileSearchStores/kbminiclone-2g2gsixt28ts/documents?pageToken=cj0KD4IBDAjJ-rfZBhCYofiFAgoqQih1c2luZ2FuZW50ZXJwcmlzZW5ldHdvcms4MDItc3dwMjZuaXFoMnJh "HTTP/1.1 200 OK"
+2026-12-25 23:15:20,621 INFO added=0 updated=0 skipped=49 failed=0 files_embedded=0 estimated_chunks=0
