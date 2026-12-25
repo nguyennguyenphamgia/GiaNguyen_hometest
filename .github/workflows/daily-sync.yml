@@ -1,0 +1,67 @@
+name: daily-sync
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # 19:00 UTC = 02:00 sáng giờ Việt Nam (GMT+7)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: daily-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -v
+
+      - name: Build Docker image
+        run: docker build -t kb-sync .
+
+      - name: Run sync container
+        shell: bash
+        run: |
+          mkdir -p out
+          docker run --rm \
+            -e API_KEY="${{ secrets.API_KEY }}" \
+            -e MAX_ARTICLES="40" \
+            -e STORE_NAME="kb-mini-clone" \
+            -v "$PWD/out:/app/data" \
+            kb-sync 2>&1 | tee run.log
+
+      - name: Upload run logs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-log-${{ github.run_number }}
+          path: |
+            out/last_run.json
+            run.log
+          if-no-files-found: warn
+
+      - name: Publish last run to logs branch
+        if: always() && (hashFiles('out/last_run.json') != '' || hashFiles('run.log') != '')
+        run: |
+          mkdir -p publish
+          cp out/last_run.json run.log publish/ || true
+          cd publish
+          git init -q -b logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit --allow-empty -qm "chore: last run $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" logs
