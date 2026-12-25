@@ -13,7 +13,7 @@ LOCALE = "en-us"
 MAX_ARTICLES = int(os.getenv("MAX_ARTICLES") or 0)  # 0 = tất cả
 
 STORE_NAME = os.getenv("STORE_NAME", "kb-mini-clone")
-MODEL = os.getenv("MODEL", "gemini-helium")
+MODEL = os.getenv("MODEL", "gemini-3.5-flash-lite")
 
 CHUNK_TOKENS = 500
 CHUNK_OVERLAP = 80
